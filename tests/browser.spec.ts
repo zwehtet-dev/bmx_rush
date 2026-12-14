@@ -4,6 +4,7 @@ import jumps from "./replays.json" with { type: "json" };
 declare global {
   interface Window {
     testRide: Ride;
+    peak(bus: number): number;
   }
 }
 const button = (page: Page, name: string) =>
@@ -208,4 +209,53 @@ test("autopause, stored sound settings and canvas fallback", async ({
   await page.reload();
   await expect(button(page, "Sound")).toHaveClass(/off/);
   await context.close();
+});
+
+test("music and effects produce independent audio and pause cleanly", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const meters: AnalyserNode[] = [];
+    const create = AudioContext.prototype.createGain;
+    AudioContext.prototype.createGain = function () {
+      const gain = create.call(this);
+      // Monitor the two output buses before any per-note envelopes are created.
+      if (meters.length < 2) {
+        const meter = this.createAnalyser();
+        meter.fftSize = 8192;
+        gain.connect(meter);
+        meters.push(meter);
+      }
+      return gain;
+    };
+    Object.assign(window, {
+      peak: (bus: number) => {
+        const meter = meters[bus];
+        const data = new Float32Array(meter.fftSize);
+        meter.getFloatTimeDomainData(data);
+        return data.reduce((max, n) => Math.max(max, Math.abs(n)), 0);
+      },
+    });
+  });
+  const peak = (bus: number) => page.evaluate((i) => window.peak(i), bus);
+  await openLevel(page);
+  await expect.poll(() => peak(0)).toBeGreaterThan(0.01);
+  await button(page, "Pause").click();
+  await expect(button(page, "Resume")).toBeVisible();
+  await expect.poll(() => peak(0)).toBeLessThan(0.0001);
+  await button(page, "Music").click();
+  await button(page, "Resume").click();
+  await expect(button(page, "Ride")).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect.poll(() => peak(1), { intervals: [20] }).toBeGreaterThan(0.01);
+  expect(await peak(0)).toBeLessThan(0.0001);
+  await button(page, "Pause").click();
+  await button(page, "Sound").click();
+  await button(page, "Music").click();
+  await button(page, "Resume").click();
+  await expect.poll(() => peak(0)).toBeGreaterThan(0.01);
+  await expect.poll(() => peak(1)).toBeLessThan(0.0001);
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(100);
+  expect(await peak(1)).toBeLessThan(0.0001);
 });

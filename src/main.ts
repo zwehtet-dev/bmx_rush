@@ -5,7 +5,7 @@ import { cover, sky, drawRide } from "./art";
 import { levels, regions } from "./courses";
 import { Ride, dt } from "./ride";
 import { save, write, complete } from "./save";
-import { unlock, sound } from "./audio";
+import { unlock, sound, setAudioScene } from "./audio";
 
 const ui = document.querySelector<HTMLElement>("#ui")!;
 const icons: Record<string, string> = {
@@ -105,6 +105,8 @@ class Screen extends Phaser.Scene {
   create() {
     scene = this.scene;
     screen = this.scene.key;
+    setAudioScene(screen);
+    if (screen === "GameOver") sound("lost");
     this.add.image(0, 0, "stage").setOrigin(0);
     ui.innerHTML = this.content();
     this.ready();
@@ -287,6 +289,7 @@ function action(a: string) {
   if (a === "Music" || a === "Sound") {
     const k = a === "Music" ? "music" : "sound";
     save[k] = !save[k];
+    setAudioScene(screen);
     write();
     ui.querySelector('[data-action="' + a + '"]')?.classList.toggle(
       "off",
