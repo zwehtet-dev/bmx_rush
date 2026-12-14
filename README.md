@@ -1,6 +1,6 @@
 # BMX Rush
 
-A standalone, single-player BMX arcade game with 90 hand-authored trails through Pine Peaks, Red Mesa and Frost Ridge. The fox, tracks, music and artwork are original. This game is unaffiliated with BMX Boy or its publisher.
+A standalone, single-player BMX arcade game with 90 hand-authored trails through Pine Peaks, Red Mesa and Frost Ridge. The fox, courses and artwork are original. Background music comes from the supplied recording. This game is unaffiliated with BMX Boy or its publisher.
 
 ![BMX Rush title screen](tests/visual/menu.png)
 
@@ -18,7 +18,7 @@ Progress stays in local storage on this browser and origin. Blocked storage allo
 
 ## Verify
 
-Run `npm run lint`, `npm test`, `npm run build`, `npm run e2e` and `node tests/production.mjs`. Browser tests default to locally installed Google Chrome. Alternatively run `npx playwright install chromium` and set CHROME_CHANNEL=chromium. Keep port 5173 available. See [testing notes](docs/engineering.md).
+Run `npm run lint`, `npm test`, `npm run build`, `npm run e2e` and `node tests/production.mjs`. Browser tests default to locally installed Google Chrome. Alternatively run `npx playwright install chromium` and set CHROME_CHANNEL=chromium. Keep port 15173 available. See [testing notes](docs/engineering.md).
 
 ## Deploy on Vercel
 

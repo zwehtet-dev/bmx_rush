@@ -2,7 +2,7 @@
 
 ## Runtime
 
-Phaser manages the scene lifecycle and renders a single shared canvas texture. The vector artwork uses a 960 × 540 coordinate space. A 1.25× raster cap on coarse pointers and 1.5× desktop cap limit texture upload bandwidth. DOM buttons provide native keyboard focus and pointer capture. The CSS preserves aspect ratio and accounts for safe areas. Sound starts with a user gesture. A single music scheduler persists across scenes.
+Phaser manages the scene lifecycle and renders a single shared canvas texture. The vector artwork uses a 960 × 540 coordinate space. A 1.25× raster cap on coarse pointers and 1.5× desktop cap limit texture upload bandwidth. DOM buttons provide native keyboard focus and pointer capture. The CSS preserves aspect ratio and accounts for safe areas. Sound starts with a user gesture. Web Audio loops the supplied OGG across scenes, with an MP3 fallback. Music resumes from its previous position after pausing, muting or switching tabs.
 
 The gameplay loop accumulates elapsed time and executes 120 simulation steps per second. Frames contribute at most 100 ms so the game cannot advance several seconds when a tab stalls. Visibility loss pauses gameplay. The camera tracks horizontal movement only. Wheel spin follows distance. On slopes the bike aligns with the surface. Horizontal travel per tick is capped at 2.84 units. Obstacle collision uses an inset rider envelope. Falling below the course or landing too deeply inside terrain costs an attempt. Respawning keeps pickups, score and the last grounded checkpoint. Trick points require at least 120 units of progress since the previous credited landing.
 

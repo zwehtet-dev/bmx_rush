@@ -14,3 +14,7 @@
 - Composed a 16-bar, 126 BPM swing loop with a mallet lead, offbeat chords, bass, drums and a riding-only shaker. Scheduled notes against the Web Audio clock.
 - Added pitch slides, softer crash sounds, rising star sequences and result jingles. Split the music and effects outputs so saved mute settings fade immediately and pause stops the backing track.
 - Added a Chrome test that samples both audio outputs during play, pause and mute changes.
+
+## Supplied music
+
+Replaced the synthesized backing loop with the supplied Vorbis track and an MP3 compatibility copy. Kept sound effects and jingles on their separate channel. Verified playback, pause, mute and fallback in Chrome. Playwright now starts a dedicated server on port 15173 to avoid testing unrelated apps.

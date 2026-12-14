@@ -238,6 +238,11 @@ test("music and effects produce independent audio and pause cleanly", async ({
     });
   });
   const peak = (bus: number) => page.evaluate((i) => window.peak(i), bus);
+  const musicRequests: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/assets/music/"))
+      musicRequests.push(new URL(r.url()).pathname);
+  });
   await openLevel(page);
   await expect.poll(() => peak(0)).toBeGreaterThan(0.01);
   await button(page, "Pause").click();
@@ -258,4 +263,28 @@ test("music and effects produce independent audio and pause cleanly", async ({
   await page.keyboard.press("Space");
   await page.waitForTimeout(100);
   expect(await peak(1)).toBeLessThan(0.0001);
+  expect(musicRequests).toEqual(["/assets/music/bg_music.ogg"]);
+});
+
+test("loops the same track in MP3 when Vorbis decoding fails", async ({
+  page,
+}) => {
+  await page.route("**/bg_music.ogg", (route) =>
+    route.fulfill({ body: "invalid vorbis" }),
+  );
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.loop && this.buffer)
+        document.documentElement.dataset.loopDuration = String(
+          this.buffer.duration,
+        );
+      start.apply(this, args);
+    };
+  });
+  await openLevel(page);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-loop-duration",
+    /^26\.6/,
+  );
 });
